@@ -16,6 +16,7 @@
 #include "islip_wrr.h"
 #include "dpa.h"
 #include "lsu.h"
+#include "rob.h"
 
 
 void TEST_islip();
@@ -45,5 +46,7 @@ void TEST_islip_wrr();
 void TEST_dpa();
 
 void TEST_load_forwarding();
+
+void TEST_rob();
 
 #endif // TEST_H

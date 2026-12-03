@@ -44,6 +44,8 @@ int sc_main(int argc, char* argv[])
     //TEST_islip_wrr();
     //TEST_dpa();
 
+    TEST_rob();
+
     //TEST_load_forwarding();
 
     //pcie_scan_main();

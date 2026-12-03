@@ -1,6 +1,7 @@
 #include "test.h"
 #include <iomanip>
 #include <map>
+#include <stdexcept>
 
 void TEST_islip() {
     islip* myislip = new islip(4, 4);
@@ -925,4 +926,100 @@ void TEST_load_forwarding() {
             }
         }
     }
+}
+
+void TEST_rob()
+{
+    const auto require = [](bool condition, const char* stage) {
+        if (!condition) {
+            std::cerr << "[TEST_rob] FAILED: " << stage << std::endl;
+            throw std::runtime_error("ROB workflow failed");
+        }
+    };
+
+    std::cout << "\n=== ROB full processing flow ===" << std::endl;
+    ROB rob(6);
+    std::vector<std::uint32_t> registers(8, 0);
+
+    ROBTag add_tag = INVALID_ROB_TAG;
+    ROBTag load_tag = INVALID_ROB_TAG;
+    ROBTag store_tag = INVALID_ROB_TAG;
+    ROBTag branch_tag = INVALID_ROB_TAG;
+    ROBTag wrong_path_add_tag = INVALID_ROB_TAG;
+    ROBTag wrong_path_load_tag = INVALID_ROB_TAG;
+
+    require(rob.dispatch({100, 0x100, ROBOp::ALU, 1}, add_tag), "dispatch ADD");
+    require(rob.dispatch({101, 0x104, ROBOp::LOAD, 2}, load_tag), "dispatch LOAD");
+    require(rob.dispatch({102, 0x108, ROBOp::STORE, -1}, store_tag), "dispatch STORE");
+    require(rob.dispatch({103, 0x10C, ROBOp::BRANCH, -1}, branch_tag), "dispatch BRANCH");
+    require(rob.dispatch({104, 0x110, ROBOp::ALU, 3}, wrong_path_add_tag), "dispatch speculative ADD");
+    require(rob.dispatch({105, 0x114, ROBOp::LOAD, 4}, wrong_path_load_tag), "dispatch speculative LOAD");
+
+    ROBTag rejected_tag = 123;
+    const bool accepted_when_full = rob.dispatch({106, 0x118, ROBOp::ALU, 5}, rejected_tag);
+    require(rob.full() && !accepted_when_full && rejected_tag == INVALID_ROB_TAG,
+            "reject dispatch when full");
+    std::cout << "[Dispatch] ROB full; instruction 106 waits for a free entry.\n";
+    rob.dump_status();
+
+    // Younger instructions finish first, but cannot pass the unfinished head.
+    require(rob.writeback(load_tag, 0x2A), "write back LOAD");
+    require(rob.mark_complete(store_tag), "complete STORE");
+    require(rob.writeback(wrong_path_add_tag, 0xBAD), "complete speculative ADD");
+    std::cout << "[Execute] LOAD 101, STORE 102, and speculative ADD 104 completed out of order.\n";
+    require(!rob.can_commit(), "wait for oldest instruction");
+    std::cout << "[Commit] blocked because ADD 100 at the ROB head is not complete.\n";
+
+    require(rob.writeback(add_tag, 7), "write back oldest ADD");
+    std::vector<int> committed_ids;
+    ROBCommit committed;
+    while (rob.can_commit()) {
+        require(rob.commit(committed), "commit ready head");
+        committed_ids.push_back(committed.instruction.instruction_id);
+        if (committed.instruction.destination >= 0) {
+            const std::size_t destination =
+                static_cast<std::size_t>(committed.instruction.destination);
+            require(destination < registers.size(), "valid destination register");
+            registers[destination] = committed.value;
+        }
+        std::cout << "[Commit] instruction " << committed.instruction.instruction_id
+                  << " (tag " << committed.tag << ")";
+        if (committed.instruction.destination >= 0) {
+            std::cout << " writes R" << committed.instruction.destination
+                      << " = 0x" << std::hex << committed.value << std::dec;
+        }
+        std::cout << std::endl;
+    }
+    require(committed_ids == std::vector<int>({100, 101, 102}),
+            "commit completed instructions in program order");
+    require(registers[1] == 7 && registers[2] == 0x2A,
+            "update architectural registers at commit");
+    std::cout << "[Commit] stopped at unresolved BRANCH 103.\n";
+
+    const std::size_t flushed = rob.flush_younger_than(branch_tag);
+    require(flushed == 2, "flush wrong-path instructions");
+    require(!rob.contains(wrong_path_add_tag) && !rob.contains(wrong_path_load_tag),
+            "remove wrong-path entries");
+    require(!rob.writeback(wrong_path_load_tag, 0xBAD),
+            "reject late writeback from a flushed instruction");
+    std::cout << "[Recovery] branch 103 mispredicted; flushed " << flushed
+              << " younger instructions.\n";
+
+    require(rob.mark_complete(branch_tag), "complete resolved branch");
+    require(rob.commit(committed), "commit resolved branch");
+    require(committed.instruction.instruction_id == 103, "commit branch in order");
+    std::cout << "[Commit] branch 103 retired.\n";
+
+    ROBTag correct_path_tag = INVALID_ROB_TAG;
+    require(rob.dispatch({106, 0x200, ROBOp::ALU, 3}, correct_path_tag),
+            "dispatch correct-path instruction");
+    require(rob.writeback(correct_path_tag, 0x66), "write back correct-path instruction");
+    require(rob.commit(committed), "commit correct-path instruction");
+    require(committed.instruction.instruction_id == 106 &&
+                committed.instruction.destination == 3 && registers[3] == 0,
+            "return correct-path result for commit");
+    registers[committed.instruction.destination] = committed.value;
+    require(registers[3] == 0x66 && rob.empty(), "finish recovered path");
+    std::cout << "[Recovery] correct-path instruction 106 committed; R3 = 0x66.\n";
+    std::cout << "=== ROB flow complete ===\n";
 }

@@ -26,6 +26,7 @@ include_directories("${CMAKE_SOURCE_DIR}/modules/peq/")
 include_directories("${CMAKE_SOURCE_DIR}/modules/islip/")
 include_directories("${CMAKE_SOURCE_DIR}/modules/dpa/")
 include_directories("${CMAKE_SOURCE_DIR}/modules/lsu/")
+include_directories("${CMAKE_SOURCE_DIR}/modules/rob/")
 #include_directories("${CMAKE_SOURCE_DIR}/test/")
 #include_directories("${CMAKE_SOURCE_DIR}/network/")
 #include_directories("${CMAKE_SOURCE_DIR}/sch/")
@@ -59,6 +60,7 @@ add_executable(${PROJECT_NAME}
     ${CMAKE_SOURCE_DIR}/modules/islip/islip_wrr.cpp
     ${CMAKE_SOURCE_DIR}/modules/dpa/dpa.cpp
     ${CMAKE_SOURCE_DIR}/modules/lsu/lsu.cpp
+    ${CMAKE_SOURCE_DIR}/modules/rob/rob.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} debug gtest              optimized gtest)
@@ -66,3 +68,11 @@ target_link_libraries(${PROJECT_NAME} debug pthread            optimized pthread
 target_link_libraries(${PROJECT_NAME} debug libsystemc_debug.a optimized libsystemc.a)
 target_link_libraries(${PROJECT_NAME} debug libspdlog.a        optimized libspdlog.a)
 target_link_libraries(${PROJECT_NAME} debug libtinyxml2.a      optimized libtinyxml2.a)
+
+enable_testing()
+add_executable(rob_tests
+    ${CMAKE_SOURCE_DIR}/test/rob_test.cpp
+    ${CMAKE_SOURCE_DIR}/modules/rob/rob.cpp
+)
+target_link_libraries(rob_tests PRIVATE gtest_main gtest pthread)
+add_test(NAME rob_tests COMMAND rob_tests)
