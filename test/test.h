@@ -48,5 +48,6 @@ void TEST_dpa();
 void TEST_load_forwarding();
 
 void TEST_rob();
+void TEST_rob_simple();
 
 #endif // TEST_H

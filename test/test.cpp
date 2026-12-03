@@ -1023,3 +1023,32 @@ void TEST_rob()
     std::cout << "[Recovery] correct-path instruction 106 committed; R3 = 0x66.\n";
     std::cout << "=== ROB flow complete ===\n";
 }
+
+void TEST_rob_simple()
+{
+    std::vector<int> rob;
+    int rob_size = 10;
+    rob.resize(rob_size, 0);
+
+    std::vector<int> dispatch_order = {2, 4, 1, 6, 0, 8, 7, 3, 9, 5};
+    int index = 0;
+    int head = 0;
+    int count = 0;
+    int time_count = 0;
+
+    while (count < rob_size) {
+        time_count++;
+        if (index < rob_size) {
+            int complete_id = dispatch_order[index];
+            rob[complete_id] = 1;
+            std::cout << "time: " << time_count << " instruction :  " << complete_id << " execution done." << endl;
+            index++;
+        }
+
+        if (rob[head] == 1) {
+            std::cout << "time: " << time_count << " instruction :  " << head << " committed." << endl;
+            head++;
+            count++;
+        }
+    }
+}

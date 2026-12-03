@@ -45,6 +45,7 @@ int sc_main(int argc, char* argv[])
     //TEST_dpa();
 
     TEST_rob();
+    TEST_rob_simple();
 
     //TEST_load_forwarding();
 
