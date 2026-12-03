@@ -1,6 +1,7 @@
 #include "test.h"
 #include <iomanip>
 #include <map>
+#include <memory>
 #include <stdexcept>
 
 void TEST_islip() {
@@ -1030,23 +1031,31 @@ void TEST_rob_simple()
     int rob_size = 10;
     rob.resize(rob_size, 0);
 
-    std::vector<int> dispatch_order = {2, 4, 1, 6, 0, 8, 7, 3, 9, 5};
-    int index = 0;
+    std::vector<int> deley_cycle = {2, 4, 1, 6, 0, 8, 7, 3, 9, 5};
+    peq<int> deley_sim(1000); // 1000 MHz: one cycle is one nanosecond.
+    int next_id = 0;
     int head = 0;
     int count = 0;
-    int time_count = 0;
 
     while (count < rob_size) {
-        time_count++;
-        if (index < rob_size) {
-            int complete_id = dispatch_order[index];
+        if (next_id < rob_size) {
+            auto payload = std::make_unique<int>(next_id);
+            deley_sim.push_delayed_payload(deley_cycle[next_id], payload);
+            std::cout << "time: " << sc_core::sc_time_stamp() << ", instruction: " << next_id << " dispatch." <<  endl;
+            ++next_id;
+        }
+
+        sc_core::sc_start(1, sc_core::SC_NS);
+
+        std::unique_ptr<int> completed;
+        while ((completed = deley_sim.pop_expired_payload())) {
+            const int complete_id = *completed;
             rob[complete_id] = 1;
-            std::cout << "time: " << time_count << " instruction :  " << complete_id << " execution done." << endl;
-            index++;
+            std::cout << "time: " << sc_core::sc_time_stamp() << ", instruction: " << complete_id << " execution done." <<  endl;
         }
 
         if (rob[head] == 1) {
-            std::cout << "time: " << time_count << " instruction :  " << head << " committed." << endl;
+            std::cout << "time: " << sc_core::sc_time_stamp() << ", instruction: " << head << " committed." <<  endl;
             head++;
             count++;
         }

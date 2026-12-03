@@ -17,6 +17,7 @@
 #include "dpa.h"
 #include "lsu.h"
 #include "rob.h"
+#include "peq.h"
 
 
 void TEST_islip();
