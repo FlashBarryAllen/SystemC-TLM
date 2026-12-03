@@ -17,23 +17,6 @@
 #include "dpa.h"
 #include "lsu.h"
 
-#define VIRTURL_CHANNEL_NUM 8
-
-class Qos
-{
-    public:
-        Qos();
-        ~Qos();
-
-        int in(int priority, int data);
-        int sp_sch();
-        int rr_sch();
-    public:
-        std::vector<std::deque<int>> vc;
-        int cnt = 0;
-        int last_sch = 0;
-        int time = 0;
-};
 
 void TEST_islip();
 void TEST_islip_lonely_pair();

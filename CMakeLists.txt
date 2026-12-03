@@ -14,6 +14,7 @@ include_directories("${CMAKE_SOURCE_DIR}/include/gtest/")
 include_directories("${CMAKE_SOURCE_DIR}/include/gmock/")
 include_directories("${CMAKE_SOURCE_DIR}/include/tinyxml2/")
 include_directories("${CMAKE_SOURCE_DIR}/test/")
+include_directories("${CMAKE_SOURCE_DIR}/test/pcie/")
 include_directories("${CMAKE_SOURCE_DIR}/modules/top/")
 include_directories("${CMAKE_SOURCE_DIR}/modules/node/")
 include_directories("${CMAKE_SOURCE_DIR}/modules/gen/")
@@ -41,10 +42,9 @@ link_directories("${CMAKE_SOURCE_DIR}/libs/tinyxml2/")
 add_executable(${PROJECT_NAME} 
     ${CMAKE_SOURCE_DIR}/main.cpp
     ${CMAKE_SOURCE_DIR}/test/test.cpp
-    ${CMAKE_SOURCE_DIR}/test/peq_test.cpp
-    ${CMAKE_SOURCE_DIR}/test/pcie_scan.cpp
-    ${CMAKE_SOURCE_DIR}/test/pcie_vc.cpp
-    ${CMAKE_SOURCE_DIR}/test/pcie_arb.cpp
+    ${CMAKE_SOURCE_DIR}/test/pcie/pcie_scan.cpp
+    ${CMAKE_SOURCE_DIR}/test/pcie/pcie_vc.cpp
+    ${CMAKE_SOURCE_DIR}/test/pcie/pcie_arb.cpp
     ${CMAKE_SOURCE_DIR}/modules/node/node.cpp
     ${CMAKE_SOURCE_DIR}/modules/memory/memory.cpp
     ${CMAKE_SOURCE_DIR}/modules/top/top.cpp

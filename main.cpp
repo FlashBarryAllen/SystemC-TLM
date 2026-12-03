@@ -1,5 +1,4 @@
 #include "test.h"
-#include "peq_test.h"
 #include "pcie_scan.h"
 #include "pcie_vc.h"
 #include "pcie_arb.h"
@@ -21,10 +20,6 @@ int sc_main(int argc, char* argv[])
 {
     InitGoogleTest(&argc, argv);
 
-    //peq_test_main();
-
-    //peq_test();
-
     //TEST_islip();
     //TEST_islip_lonely_pair();
     //TEST_islip_real_lonely();
@@ -41,8 +36,8 @@ int sc_main(int argc, char* argv[])
     //TEST_pim();
     //TEST_rrm();
     //TEST_fifo_and_rrm();
-    TEST_rrm_and_islip_basic();
-    TEST_rrm_and_islip_basic_with_mutilple_iteration();
+    //TEST_rrm_and_islip_basic();
+    //TEST_rrm_and_islip_basic_with_mutilple_iteration();
     //TEST_islip_priority();
     //TEST_islip_non_saturated();
     //TEST_islip_threshold();
