@@ -1,7 +1,4 @@
 #include "test.h"
-#include "pcie_scan.h"
-#include "pcie_vc.h"
-#include "pcie_arb.h"
 #include "top.h"
 #include "gen.h"
 #include "gtest/gtest.h"
@@ -45,12 +42,6 @@ int sc_main(int argc, char* argv[])
     //TEST_dpa();
 
     //TEST_load_forwarding();
-
-    //pcie_scan_main();
-
-    //pcie_vc_main();
-
-    //pcie_arb_main();
 
     //Qos qos;
     //qos.in(0, 1);
