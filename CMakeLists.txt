@@ -70,3 +70,9 @@ add_executable(array_new_delete_test
 )
 target_link_libraries(array_new_delete_test PRIVATE gtest_main gtest pthread)
 add_test(NAME array_new_delete_test COMMAND array_new_delete_test)
+
+add_executable(array_pointer_leak_test
+    ${CMAKE_SOURCE_DIR}/test/memory_management/array_pointer_leak_test.cpp
+)
+target_link_libraries(array_pointer_leak_test PRIVATE gtest_main gtest pthread)
+add_test(NAME array_pointer_leak_test COMMAND array_pointer_leak_test)
